@@ -29,11 +29,10 @@ function firstNum(
   detail: Record<string, unknown>,
   ...keys: string[]
 ): number | null {
-  for (const key of keys) {
-    const value = num(detail[key]);
-    if (value !== null) return value;
-  }
-  return null;
+  return keys.reduce<number | null>(
+    (found, key) => found ?? num(detail[key]),
+    null,
+  );
 }
 
 export function toEnergyData(detail: Record<string, unknown>): EnergyData {

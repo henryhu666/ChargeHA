@@ -44,9 +44,7 @@ const ALPHABET =
 function randomChars(length: number): string {
   const bytes = new Uint8Array(length);
   crypto.getRandomValues(bytes);
-  let out = "";
-  for (const b of bytes) out += ALPHABET[b % ALPHABET.length];
-  return out;
+  return Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join("");
 }
 
 /** A fresh AES-128 key: the literal "web" plus 13 random alphanumerics. */

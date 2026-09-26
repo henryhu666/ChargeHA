@@ -18,6 +18,13 @@ type TestMutation = ReturnType<
   typeof trpc.plugin.energy.sungrow_isolarcloud.testConnection.useMutation
 >;
 
+/** The router returns psId/name; the picker wants id/name. */
+function toPlantOptions(
+  raw: Array<{ psId: string; name: string }>,
+): PlantOption[] {
+  return raw.map((p) => ({ id: p.psId, name: p.name }));
+}
+
 const rowStyle = {
   display: "flex",
   alignItems: "center",
@@ -119,10 +126,7 @@ function PlantSection(
   },
 ) {
   const plants: PlantOption[] = plantsMutation.data?.success
-    ? plantsMutation.data.plants.map((p: { psId: string; name: string }) => ({
-      id: p.psId,
-      name: p.name,
-    }))
+    ? toPlantOptions(plantsMutation.data.plants)
     : [];
 
   const error = useMemo(() => {

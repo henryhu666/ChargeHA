@@ -70,9 +70,28 @@ export class SungrowClient {
     body: Record<string, unknown>,
   ): Promise<Record<string, unknown>> {
     const key = this.keyFactory();
-    let res: Response;
+    const res = await this.send(path, body, key);
+    if (!res.ok) {
+      throw new SungrowConnectionError(`iSolarCloud HTTP ${res.status}`);
+    }
     try {
-      res = await fetch(`${this.host}${path}`, {
+      return aesDecrypt(await res.text(), key);
+    } catch (err) {
+      throw new SungrowConnectionError(
+        "iSolarCloud response could not be decrypted",
+        err instanceof Error ? err : undefined,
+      );
+    }
+  }
+
+  /** The bare POST, with transport failures wrapped. */
+  private async send(
+    path: string,
+    body: Record<string, unknown>,
+    key: string,
+  ): Promise<Response> {
+    try {
+      return await fetch(`${this.host}${path}`, {
         method: "POST",
         headers: buildHeaders(key, this.userId),
         body: aesEncrypt(body, key),
@@ -82,17 +101,6 @@ export class SungrowClient {
         `iSolarCloud request failed: ${
           err instanceof Error ? err.message : err
         }`,
-        err instanceof Error ? err : undefined,
-      );
-    }
-    if (!res.ok) {
-      throw new SungrowConnectionError(`iSolarCloud HTTP ${res.status}`);
-    }
-    try {
-      return aesDecrypt(await res.text(), key);
-    } catch (err) {
-      throw new SungrowConnectionError(
-        "iSolarCloud response could not be decrypted",
         err instanceof Error ? err : undefined,
       );
     }
@@ -142,19 +150,26 @@ export class SungrowClient {
         ...body,
       });
 
-    let data = await send();
-    if (TOKEN_REJECTED.has(String(data.result_code))) {
-      this.log?.warn("iSolarCloud token rejected; re-logging in");
-      this.token = null;
-      await this.login();
-      data = await send();
-    }
+    const first = await send();
+    const data = TOKEN_REJECTED.has(String(first.result_code))
+      ? await this.retryAfterRelogin(send)
+      : first;
     if (!SungrowClient.succeeded(data)) {
       throw new SungrowConnectionError(
         `iSolarCloud ${path} failed: ${data.result_msg ?? data.result_code}`,
       );
     }
     return data;
+  }
+
+  /** One re-login, then one retry — a dead session is worth exactly one. */
+  private async retryAfterRelogin(
+    send: () => Promise<Record<string, unknown>>,
+  ): Promise<Record<string, unknown>> {
+    this.log?.warn("iSolarCloud token rejected; re-logging in");
+    this.token = null;
+    await this.login();
+    return await send();
   }
 
   async getPlants(): Promise<SungrowPlantSummary[]> {

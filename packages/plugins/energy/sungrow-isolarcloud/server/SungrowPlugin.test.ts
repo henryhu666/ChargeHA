@@ -3,16 +3,16 @@ import { expect } from "@std/expect";
 import { SungrowPlugin } from "./SungrowPlugin.ts";
 import type { PluginDependencies } from "@chargeha/server/bootstrap/PluginDependencies";
 
-function makeDeps(config: Record<string, string>): PluginDependencies {
-  return {
-    log: { info() {}, warn() {}, error() {}, debug() {} },
-    dbLog: { info() {}, warn() {}, error() {} },
-    getConfig: (key: string) => Promise.resolve(config[key] ?? ""),
-    getSecret: (key: string) => Promise.resolve(config[key] ?? ""),
-  } as unknown as PluginDependencies;
-}
-
 describe("SungrowPlugin", () => {
+  function makeDeps(config: Record<string, string>): PluginDependencies {
+    return {
+      log: { info() {}, warn() {}, error() {}, debug() {} },
+      dbLog: { info() {}, warn() {}, error() {} },
+      getConfig: (key: string) => Promise.resolve(config[key] ?? ""),
+      getSecret: (key: string) => Promise.resolve(config[key] ?? ""),
+    } as unknown as PluginDependencies;
+  }
+
   it("identifies itself with the agreed ids", () => {
     const plugin = new SungrowPlugin(makeDeps({}));
     expect(plugin.id).toBe("sungrow_isolarcloud");

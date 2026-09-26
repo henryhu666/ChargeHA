@@ -3,42 +3,42 @@ import { expect } from "@std/expect";
 import { aesDecrypt, aesEncrypt } from "./SungrowProtocol.ts";
 import { SungrowAuthError, SungrowClient } from "./SungrowClient.ts";
 
-// The client decrypts each response with the AES key it generated for that
-// request. A test stub cannot recover that key (it is RSA-wrapped), so
-// SungrowClient takes an injectable keyFactory and tests pin it to a known
-// value — letting the stub encrypt its reply with the same key.
-const KEY = "webTESTKEY123456".slice(0, 16);
-
-function stubFetch(handler: (url: string, body: string) => unknown) {
-  const original = globalThis.fetch;
-  const calls: string[] = [];
-  globalThis.fetch = ((input: string | URL | Request, init?: RequestInit) => {
-    const url = typeof input === "string" ? input : input.toString();
-    calls.push(url);
-    const payload = handler(url, String(init?.body ?? ""));
-    return Promise.resolve(
-      new Response(aesEncrypt(payload, KEY), { status: 200 }),
-    );
-  }) as typeof fetch;
-  return {
-    calls,
-    restore: () => {
-      globalThis.fetch = original;
-    },
-  };
-}
-
-function makeClient() {
-  return new SungrowClient("europe", "a@b.c", "pw", undefined, () => KEY);
-}
-
-const loginOk = {
-  result_code: "1",
-  result_msg: "success",
-  result_data: { login_state: "1", token: "TK", user_id: "42" },
-};
-
 describe("SungrowClient", () => {
+  // The client decrypts each response with the AES key it generated for that
+  // request. A test stub cannot recover that key (it is RSA-wrapped), so
+  // SungrowClient takes an injectable keyFactory and tests pin it to a known
+  // value — letting the stub encrypt its reply with the same key.
+  const KEY = "webTESTKEY123456".slice(0, 16);
+
+  const loginOk = {
+    result_code: "1",
+    result_msg: "success",
+    result_data: { login_state: "1", token: "TK", user_id: "42" },
+  };
+
+  function stubFetch(handler: (url: string, body: string) => unknown) {
+    const original = globalThis.fetch;
+    const calls: string[] = [];
+    globalThis.fetch = ((input: string | URL | Request, init?: RequestInit) => {
+      const url = typeof input === "string" ? input : input.toString();
+      calls.push(url);
+      const payload = handler(url, String(init?.body ?? ""));
+      return Promise.resolve(
+        new Response(aesEncrypt(payload, KEY), { status: 200 }),
+      );
+    }) as typeof fetch;
+    return {
+      calls,
+      restore: () => {
+        globalThis.fetch = original;
+      },
+    };
+  }
+
+  function makeClient() {
+    return new SungrowClient("europe", "a@b.c", "pw", undefined, () => KEY);
+  }
+
   let stub: { calls: string[]; restore: () => void } | null = null;
 
   afterEach(() => {
@@ -91,12 +91,13 @@ describe("SungrowClient", () => {
   });
 
   it("maps the plant list to psId/name pairs", async () => {
-    stub = stubFetch((url) =>
-      url.endsWith("/login") ? loginOk : {
+    stub = stubFetch((url) => {
+      if (url.endsWith("/login")) return loginOk;
+      return {
         result_code: "1",
         result_data: { pageList: [{ ps_id: 1198878, ps_name: "Home" }] },
-      }
-    );
+      };
+    });
     const plants = await makeClient().getPlants();
     expect(plants).toEqual([{ psId: "1198878", name: "Home" }]);
   });

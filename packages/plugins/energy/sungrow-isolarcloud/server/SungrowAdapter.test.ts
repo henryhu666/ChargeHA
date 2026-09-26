@@ -3,27 +3,27 @@ import { expect } from "@std/expect";
 import { SungrowAdapter, toEnergyData } from "./SungrowAdapter.ts";
 import type { SungrowClient } from "./SungrowClient.ts";
 
-// Shape captured from a live PV-only account: values are strings and absent
-// data is the literal "--".
-const pvOnlyPayload = {
-  curr_power: { unit: "W", value: "0" },
-  pv_power_map_virgin: { unit: "W", value: "0" },
-  power_grid_power_map_virgin: { unit: "W", value: "--" },
-  load_energy_map: { unit: "", value: "--" },
-  charging_discharging_power_map: { unit: "", value: "--" },
-  battery_level_percent: "--",
-};
-
-const fullPayload = {
-  curr_power: { unit: "W", value: "3100" },
-  pv_power_map_virgin: { unit: "W", value: "3200.5" },
-  power_grid_power_map_virgin: { unit: "W", value: "-900" },
-  load_energy_map: { unit: "W", value: "2300" },
-  charging_discharging_power_map: { unit: "W", value: "500" },
-  battery_level_percent: "87",
-};
-
 describe("toEnergyData", () => {
+  // Shape captured from a live PV-only account: values are strings and
+  // absent data is the literal "--".
+  const pvOnlyPayload = {
+    curr_power: { unit: "W", value: "0" },
+    pv_power_map_virgin: { unit: "W", value: "0" },
+    power_grid_power_map_virgin: { unit: "W", value: "--" },
+    load_energy_map: { unit: "", value: "--" },
+    charging_discharging_power_map: { unit: "", value: "--" },
+    battery_level_percent: "--",
+  };
+
+  const fullPayload = {
+    curr_power: { unit: "W", value: "3100" },
+    pv_power_map_virgin: { unit: "W", value: "3200.5" },
+    power_grid_power_map_virgin: { unit: "W", value: "-900" },
+    load_energy_map: { unit: "W", value: "2300" },
+    charging_discharging_power_map: { unit: "W", value: "500" },
+    battery_level_percent: "87",
+  };
+
   it("reads solar production from pv_power_map_virgin, rounded to watts", () => {
     expect(toEnergyData(fullPayload).solarProductionW).toBe(3201);
   });
@@ -76,6 +76,10 @@ describe("toEnergyData", () => {
 });
 
 describe("SungrowAdapter", () => {
+  const fullPayload = {
+    pv_power_map_virgin: { unit: "W", value: "3200.5" },
+  };
+
   function fakeClient(detail: Record<string, unknown>): SungrowClient {
     return {
       getPlantDetail: () => Promise.resolve(detail),
