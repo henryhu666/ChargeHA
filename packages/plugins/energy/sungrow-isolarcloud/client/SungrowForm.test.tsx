@@ -49,7 +49,6 @@ describe("SungrowForm", () => {
     renderWithProviders(
       <SungrowForm
         initialEmail="owner@example.com"
-        initialRegion="europe"
         initialPsId=""
         onTestSuccess={vi.fn()}
       />,
@@ -77,18 +76,17 @@ describe("SungrowForm", () => {
     cleanup();
   });
 
-  it("renders email, password and region fields", () => {
+  it("renders email and password fields", () => {
     renderForm();
 
     expect(screen.getByLabelText("Email")).toBeInTheDocument();
     expect(screen.getByLabelText("Password")).toBeInTheDocument();
-    expect(screen.getByLabelText("Server region")).toBeInTheDocument();
   });
 
-  it("defaults the region select to Europe", () => {
+  it("offers no region control — the region is pinned to Australia", () => {
     renderForm();
 
-    expect(screen.getByLabelText("Server region")).toHaveTextContent("Europe");
+    expect(screen.queryByLabelText("Server region")).not.toBeInTheDocument();
   });
 
   it("Load Plants is disabled until email and password are filled", () => {
@@ -101,7 +99,7 @@ describe("SungrowForm", () => {
     expect(screen.getByRole("button", { name: "Load Plants" })).toBeEnabled();
   });
 
-  it("Load Plants calls listPlants with the credentials and region", () => {
+  it("Load Plants calls listPlants with the credentials and pinned region", () => {
     renderForm();
     fillPassword();
 
@@ -110,7 +108,7 @@ describe("SungrowForm", () => {
     expect(mocks.listPlantsMutate).toHaveBeenCalledWith({
       email: "owner@example.com",
       password: "secret",
-      region: "europe",
+      region: "australia",
     });
   });
 
@@ -162,7 +160,7 @@ describe("SungrowForm", () => {
     expect(mocks.testMutate).toHaveBeenCalledWith({
       email: "owner@example.com",
       password: "secret",
-      region: "europe",
+      region: "australia",
       psId: "1198878",
     });
   });

@@ -12,11 +12,13 @@ export type SungrowUiResult<T> =
   | ({ success: true } & T)
   | { success: false; error: string };
 
-// deps.getConfig returns the raw stored string, or null when never set.
+// deps.getConfig returns the raw stored string, or null when never set. The
+// fallback matches the UI's pinned region (../client/fields.ts DEFAULT_REGION);
+// every region in SUNGROW_SERVERS is supported if that is ever unpinned.
 function asRegion(raw: string | null): SungrowRegion {
   return raw !== null && raw in SUNGROW_SERVERS
     ? raw as SungrowRegion
-    : "europe";
+    : "australia";
 }
 
 /** Sungrow iSolarCloud energy plugin — cloud readings for Sungrow inverters. */

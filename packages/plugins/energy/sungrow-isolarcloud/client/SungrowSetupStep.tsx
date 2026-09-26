@@ -65,7 +65,6 @@ export const sungrowSetupStep: PluginStepDef = {
         <div className={styles.stepContainer}>
           <SungrowForm
             initialEmail={config?.sungrowEmail || ""}
-            initialRegion={config?.sungrowRegion || "europe"}
             initialPsId={config?.sungrowPsId || ""}
             onTestSuccess={handleTestSuccess}
           />

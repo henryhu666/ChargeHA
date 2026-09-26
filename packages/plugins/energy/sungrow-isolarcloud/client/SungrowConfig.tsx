@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Badge, Button, Select, Text, TextField } from "@radix-ui/themes";
+import { Badge, Button, Text, TextField } from "@radix-ui/themes";
 import { CheckCircle } from "lucide-react";
 import { trpc } from "./trpc.ts";
 import {
@@ -9,7 +9,7 @@ import {
   useSaveStatus,
 } from "../../../hostUi.ts";
 import { type PlantOption, PlantPicker } from "./PlantPicker.tsx";
-import { REGION_HELP, REGION_LABEL, SUNGROW_REGIONS } from "./fields.ts";
+import { DEFAULT_REGION } from "./fields.ts";
 
 type ListPlantsMutation = ReturnType<
   typeof trpc.plugin.energy.sungrow_isolarcloud.listPlants.useMutation
@@ -67,8 +67,10 @@ function useSungrowDraft(config: SungrowValues | undefined) {
   const sungrowEmail = draft.sungrowEmail ?? config?.sungrowEmail ?? "";
   const sungrowPassword = draft.sungrowPassword ?? config?.sungrowPassword ??
     "";
+  // Not editable in the UI — see DEFAULT_REGION in fields.ts. Still read from
+  // config so an existing stored value is preserved on save.
   const sungrowRegion = draft.sungrowRegion ?? config?.sungrowRegion ??
-    "europe";
+    DEFAULT_REGION;
   const sungrowPsId = draft.sungrowPsId ?? config?.sungrowPsId ?? "";
   const isDirty = Object.keys(draft).length > 0;
 
@@ -252,21 +254,6 @@ export function SungrowConfig(): JSX.Element | null {
             setDraft((d) => ({ ...d, sungrowPassword: e.target.value }))}
           style={{ width: 220 }}
         />
-      </SettingsRow>
-
-      <SettingsRow label={REGION_LABEL} help={REGION_HELP}>
-        <Select.Root
-          value={sungrowRegion}
-          onValueChange={(sungrowRegion: string) =>
-            setDraft((d) => ({ ...d, sungrowRegion }))}
-        >
-          <Select.Trigger aria-label={REGION_LABEL} />
-          <Select.Content>
-            {SUNGROW_REGIONS.map((r) => (
-              <Select.Item key={r.value} value={r.value}>{r.label}</Select.Item>
-            ))}
-          </Select.Content>
-        </Select.Root>
       </SettingsRow>
 
       <SettingsRow

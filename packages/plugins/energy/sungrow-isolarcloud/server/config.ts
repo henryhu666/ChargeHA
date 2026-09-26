@@ -11,7 +11,9 @@ import {
 export const sungrowConfigDef = defineSection({
   sungrowEmail: { key: "email", schema: z.string(), default: "" },
   sungrowPassword: { key: "password", schema: z.string(), default: "" },
-  sungrowRegion: { key: "region", schema: z.string(), default: "europe" },
+  // Every region works server-side; the UI pins this to Australia for now.
+  // See DEFAULT_REGION in ../client/fields.ts.
+  sungrowRegion: { key: "region", schema: z.string(), default: "australia" },
   sungrowPsId: { key: "ps_id", schema: z.string(), default: "" },
 });
 

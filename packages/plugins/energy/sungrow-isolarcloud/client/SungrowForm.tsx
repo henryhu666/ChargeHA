@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Button, Select, Text, TextField } from "@radix-ui/themes";
+import { Button, Text, TextField } from "@radix-ui/themes";
 import { Loader2 } from "lucide-react";
 import { trpc } from "./trpc.ts";
 import {
@@ -9,11 +9,10 @@ import {
   type TestStatus,
 } from "../../../hostUi.ts";
 import { type PlantOption, PlantPicker } from "./PlantPicker.tsx";
-import { REGION_HELP, REGION_LABEL, SUNGROW_REGIONS } from "./fields.ts";
+import { DEFAULT_REGION } from "./fields.ts";
 
 interface SungrowFormProps {
   initialEmail: string;
-  initialRegion: string;
   initialPsId: string;
   onTestSuccess: (
     email: string,
@@ -58,25 +57,6 @@ function CredentialFields(
         />
       </div>
     </>
-  );
-}
-
-function RegionField(
-  { region, setRegion }: { region: string; setRegion: (v: string) => void },
-) {
-  return (
-    <div className={styles.fieldGroup}>
-      <Text as="label" size="2" weight="medium">{REGION_LABEL}</Text>
-      <Select.Root value={region} onValueChange={setRegion}>
-        <Select.Trigger aria-label={REGION_LABEL} />
-        <Select.Content>
-          {SUNGROW_REGIONS.map((r) => (
-            <Select.Item key={r.value} value={r.value}>{r.label}</Select.Item>
-          ))}
-        </Select.Content>
-      </Select.Root>
-      <Text size="1" color="gray">{REGION_HELP}</Text>
-    </div>
   );
 }
 
@@ -137,14 +117,14 @@ function useTestResult(mutation: TestMutationState): TestStatus {
 
 export function SungrowForm({
   initialEmail,
-  initialRegion,
   initialPsId,
   onTestSuccess,
 }: SungrowFormProps): JSX.Element {
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
-  const [region, setRegion] = useState(initialRegion || "europe");
   const [psId, setPsId] = useState(initialPsId);
+  // Pinned rather than chosen — see DEFAULT_REGION in fields.ts.
+  const region = DEFAULT_REGION;
 
   const plantsMutation = trpc.plugin.energy.sungrow_isolarcloud.listPlants
     .useMutation();
@@ -198,8 +178,6 @@ export function SungrowForm({
         password={password}
         setPassword={setPassword}
       />
-
-      <RegionField region={region} setRegion={setRegion} />
 
       <ActionRow
         label="Load Plants"
