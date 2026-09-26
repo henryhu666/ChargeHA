@@ -63,7 +63,9 @@ describe("toEnergyData", () => {
   });
 
   it("stamps lastUpdated as an ISO timestamp", () => {
-    expect(toEnergyData(fullPayload).lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(toEnergyData(fullPayload).lastUpdated).toMatch(
+      /^\d{4}-\d{2}-\d{2}T/,
+    );
   });
 
   it("survives a completely empty payload", () => {

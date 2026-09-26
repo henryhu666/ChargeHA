@@ -208,7 +208,7 @@ export function SungrowForm({
         disabled={!email || !password || plantsMutation.isPending}
         onClick={() => plantsMutation.mutate({ email, password, region })}
       >
-        <FormError message={plantsError} />
+        <FormError message={plantsError} size="2" />
       </ActionRow>
 
       <PlantPicker

@@ -5,8 +5,8 @@ import {
   buildHeaders,
   randomAesKey,
   randomNonce,
-  type SungrowRegion,
   SUNGROW_SERVERS,
+  type SungrowRegion,
 } from "./SungrowProtocol.ts";
 
 export class SungrowAuthError extends Error {

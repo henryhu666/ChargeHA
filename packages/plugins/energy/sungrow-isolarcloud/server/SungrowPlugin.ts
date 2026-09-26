@@ -5,7 +5,7 @@ import type { EnergyPlugin, PluginHealthCheck } from "@chargeha/shared/plugins";
 import { SUNGROW_SECRET_KEYS, sungrowConfigDef } from "./config.ts";
 import { SungrowAdapter } from "./SungrowAdapter.ts";
 import { SungrowClient, type SungrowPlantSummary } from "./SungrowClient.ts";
-import { type SungrowRegion, SUNGROW_SERVERS } from "./SungrowProtocol.ts";
+import { SUNGROW_SERVERS, type SungrowRegion } from "./SungrowProtocol.ts";
 import { createSungrowRouter } from "./router.ts";
 
 export type SungrowUiResult<T> =
@@ -64,7 +64,9 @@ export class SungrowPlugin implements EnergyPlugin {
     this.deps.log.info(`iSolarCloud (ui) listPlants requested (${region})`);
     try {
       const plants = await this.clientFor(email, password, region).getPlants();
-      this.deps.log.info(`iSolarCloud (ui) listPlants → ${plants.length} plant(s)`);
+      this.deps.log.info(
+        `iSolarCloud (ui) listPlants → ${plants.length} plant(s)`,
+      );
       return { success: true, plants };
     } catch (err) {
       this.deps.log.warn(`iSolarCloud (ui) listPlants failed: ${err}`);

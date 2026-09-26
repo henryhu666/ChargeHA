@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Badge, Button, Select, Text, TextField } from "@radix-ui/themes";
+import { CheckCircle } from "lucide-react";
 import { trpc } from "./trpc.ts";
 import {
   FormError,
@@ -21,6 +22,17 @@ const rowStyle = {
   display: "flex",
   alignItems: "center",
   gap: 8,
+} as const;
+
+// Choosing and testing a plant is a second concern within the panel, so it is
+// separated by a divider rather than sitting flush with the credential rows.
+const subSectionStyle = {
+  marginTop: 4,
+  paddingTop: 12,
+  borderTop: "1px solid var(--gray-a4)",
+  display: "flex",
+  flexDirection: "column",
+  gap: 10,
 } as const;
 
 interface SungrowValues {
@@ -96,13 +108,14 @@ function useSungrowDraft(config: SungrowValues | undefined) {
 /** Re-list the account's plants from Settings, so the plant can be changed
  *  without walking back through the setup wizard. */
 function PlantSection(
-  { email, password, region, psId, plantsMutation, onSelect }: {
+  { email, password, region, psId, plantsMutation, onSelect, children }: {
     email: string;
     password: string;
     region: string;
     psId: string;
     plantsMutation: ListPlantsMutation;
     onSelect: (psId: string) => void;
+    children?: JSX.Element;
   },
 ) {
   const plants: PlantOption[] = plantsMutation.data?.success
@@ -120,7 +133,12 @@ function PlantSection(
   }, [plantsMutation.isError, plantsMutation.error, plantsMutation.data]);
 
   return (
-    <>
+    <div style={subSectionStyle}>
+      <Text size="2" weight="bold">Plant</Text>
+      <Text size="1" color="gray">
+        Load the plants on this account to change which one ChargeHA reads.
+      </Text>
+
       <div style={rowStyle}>
         <Button
           size="2"
@@ -139,7 +157,9 @@ function PlantSection(
         onSelect={onSelect}
         searched={plantsMutation.data !== undefined && !error}
       />
-    </>
+
+      {children}
+    </div>
   );
 }
 
@@ -158,14 +178,14 @@ function TestConnectionRow(
         size="2"
         variant="soft"
         disabled={!email || !password || !psId || testMutation.isPending}
-        onClick={() =>
-          testMutation.mutate({ email, password, region, psId })}
+        onClick={() => testMutation.mutate({ email, password, region, psId })}
       >
         {testMutation.isPending ? "Testing..." : "Test Connection"}
       </Button>
 
       {testMutation.isSuccess && testMutation.data.success && (
-        <Badge color="green" size="2">
+        <Badge color="green" variant="soft" size="1">
+          <CheckCircle size={12} />
           Connected{testMutation.data.systemName
             ? ` — ${testMutation.data.systemName}`
             : ""}
@@ -267,15 +287,15 @@ export function SungrowConfig(): JSX.Element | null {
         plantsMutation={plantsMutation}
         onSelect={(sungrowPsId: string) =>
           setDraft((d) => ({ ...d, sungrowPsId }))}
-      />
-
-      <TestConnectionRow
-        email={sungrowEmail}
-        password={sungrowPassword}
-        region={sungrowRegion}
-        psId={sungrowPsId}
-        testMutation={testMutation}
-      />
+      >
+        <TestConnectionRow
+          email={sungrowEmail}
+          password={sungrowPassword}
+          region={sungrowRegion}
+          psId={sungrowPsId}
+          testMutation={testMutation}
+        />
+      </PlantSection>
     </>
   );
 }
