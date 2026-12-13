@@ -25,3 +25,5 @@ devtools/output/
 
 .scratch/
 .debug/
+
+*.key
