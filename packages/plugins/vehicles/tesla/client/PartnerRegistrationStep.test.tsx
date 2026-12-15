@@ -1,5 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { StrictMode } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderWithProviders } from "../../../../client/src/test-utils.tsx";
 import { partnerRegistrationStep } from "./PartnerRegistrationStep.tsx";
@@ -64,6 +66,30 @@ describe("PartnerRegistrationStep", () => {
 
     await waitFor(() => {
       expect(mocks.registerMutate).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("shows success under StrictMode once the server responds", async () => {
+    // Real react-query: StrictMode's remount detaches a mutation's observer,
+    // which once left this step spinning after the server had succeeded.
+    vi.mocked(trpc.plugin.vehicle.tesla.registerPartner.useMutation)
+      .mockImplementation(
+        (() =>
+          useMutation({
+            mutationFn: () =>
+              Promise.resolve({ success: true, message: "ok", data: null }),
+          })) as never,
+      );
+
+    renderWithProviders(
+      <StrictMode>
+        <StepNextHarness def={partnerRegistrationStep} />
+      </StrictMode>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/Partner registration successful/))
+        .toBeInTheDocument();
     });
   });
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { Button, Callout, Text } from "@radix-ui/themes";
 import { AlertCircle, CheckCircle, Loader2, RefreshCw } from "lucide-react";
 import { trpc } from "./trpc.ts";
@@ -27,14 +27,14 @@ export const partnerRegistrationStep: PluginStepDef = {
   id: "tesla-partner-registration",
   label: "Partner Registration",
   useStep: () => {
-    const calledRef = useRef(false);
     const registerMutation = trpc.plugin.vehicle.tesla.registerPartner
       .useMutation();
 
-    // Register on mount; Tesla's partner_accounts API is idempotent so there is no state to track.
+    // Register on every mount, unguarded. A run-once ref left the step spinning
+    // in StrictMode dev: the remount detaches the first mutate's observer, so
+    // its result never renders. Tesla's partner_accounts API is idempotent, so
+    // the dev-only second call is harmless.
     useEffect(() => {
-      if (calledRef.current) return;
-      calledRef.current = true;
       registerMutation.mutate();
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
